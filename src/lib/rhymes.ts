@@ -170,4 +170,29 @@ export function search(query: string, lang: Lang, mode: Mode, filter: Filter) {
   return lang === "en" ? searchEnglish(query, mode, filter) : searchIndic(query, lang, mode, filter);
 }
 
+export type LangSuggestion = { lang: Lang; total: number };
+
+const ALL_LANGS: Lang[] = ["en", "hi", "mr"];
+
+/** Probe the other supported languages to find where the query has matches. */
+export async function findOtherLangs(
+  query: string,
+  currentLang: Lang,
+  mode: Mode,
+  filter: Filter
+): Promise<LangSuggestion[]> {
+  const others = ALL_LANGS.filter((l) => l !== currentLang);
+  const checks = await Promise.all(
+    others.map(async (l) => {
+      try {
+        const res = await search(query, l, mode, filter);
+        return { lang: l, total: res.total };
+      } catch {
+        return { lang: l, total: 0 };
+      }
+    })
+  );
+  return checks.filter((c) => c.total > 0);
+}
+
 export const isDevanagari = (s: string) => /[ऀ-ॿ]/.test(s);

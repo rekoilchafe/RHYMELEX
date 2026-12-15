@@ -11,11 +11,13 @@ import { WordTooltip, useTooltipMotion } from "@/components/ui/word-tooltip";
 import { cn } from "@/lib/utils";
 import {
   POS_NAMES,
+  findOtherLangs,
   isDevanagari,
   search,
   type Filter,
   type Group,
   type Lang,
+  type LangSuggestion,
   type Mode,
   type SearchResult,
   type Word,
@@ -275,7 +277,14 @@ export default function App() {
               ) : loading && !result ? (
                 <Skeleton key="skeleton" />
               ) : result ? (
-                <Results key={`${result.lang}-${result.mode}-${result.query}`} result={result} loading={loading} onPick={(w) => go(w, { fromChain: true })} />
+                <Results
+                  key={`${result.lang}-${result.mode}-${result.query}`}
+                  result={result}
+                  filter={filter}
+                  loading={loading}
+                  onPick={(w) => go(w, { fromChain: true })}
+                  onSwitchLang={(l) => setLang(l)}
+                />
               ) : (
                 <Welcome key={`welcome-${lang}`} lang={lang} onPick={(w) => go(w)} />
               )}
@@ -381,7 +390,38 @@ function HeadCard({ result, loading }: { result: SearchResult; loading: boolean 
   );
 }
 
-function Results({ result, loading, onPick }: { result: SearchResult; loading: boolean; onPick: (w: string) => void }) {
+function Results({
+  result,
+  filter,
+  loading,
+  onPick,
+  onSwitchLang,
+}: {
+  result: SearchResult;
+  filter: Filter;
+  loading: boolean;
+  onPick: (w: string) => void;
+  onSwitchLang: (lang: Lang) => void;
+}) {
+  const [suggestions, setSuggestions] = useState<LangSuggestion[]>([]);
+  const [checkingLangs, setCheckingLangs] = useState(false);
+
+  useEffect(() => {
+    if (result.total !== 0) return;
+    let cancelled = false;
+    setCheckingLangs(true);
+    setSuggestions([]);
+    findOtherLangs(result.query, result.lang, result.mode, filter).then((hits) => {
+      if (!cancelled) {
+        setSuggestions(hits);
+        setCheckingLangs(false);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [result.query, result.lang, result.mode, result.total, filter]);
+
   if (result.total === 0) {
     return (
       <motion.div
@@ -392,6 +432,40 @@ function Results({ result, loading, onPick }: { result: SearchResult; loading: b
       >
         <div className="display text-4xl">Nothing yet</div>
         <p className="mt-2 max-w-md text-ink/70">{result.note || "No results for this word with these settings. Try Near / Slant, or another spelling."}</p>
+
+        {checkingLangs && (
+          <p className="mt-4 font-mono text-xs uppercase tracking-wider text-ink/45">Checking other languages…</p>
+        )}
+
+        {!checkingLangs && suggestions.length > 0 && (
+          <div className="mt-6 border-t border-ink/10 pt-5">
+            <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink/55">
+              Matches found in other languages
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2.5">
+              {suggestions.map((s) => {
+                const info = LANGS.find((l) => l.value === s.lang)!;
+                return (
+                  <motion.button
+                    key={s.lang}
+                    whileHover={{ scale: 1.04, y: -1 }}
+                    whileTap={{ scale: 0.97 }}
+                    transition={spring}
+                    onClick={() => onSwitchLang(s.lang)}
+                    className="inline-flex items-center gap-2.5 rounded-full bg-ink px-4 py-2.5 text-sm font-semibold text-paper shadow-sm transition-colors hover:bg-coral"
+                  >
+                    <span>
+                      Switch to <span lang={s.lang}>{info.title}</span>
+                    </span>
+                    <span className="rounded-full bg-white/15 px-2 py-0.5 font-mono text-xs text-butter">
+                      {s.total}
+                    </span>
+                  </motion.button>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </motion.div>
     );
   }
