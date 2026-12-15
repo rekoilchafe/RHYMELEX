@@ -1,5 +1,5 @@
 /* Hindi / Hindustani rhyme lexicon: देवनागरी|roman|meaning|part of speech|category */
-window.LUMILEX_HI = `
+window.RHYMELEX_HI = `
 # -il
 दिल|dil|heart|n|love
 मंज़िल|manzil|destination, goal|n|idea
@@ -480,7 +480,7 @@ window.LUMILEX_HI = `
 मिज़ाज|mizaaj|temperament, mood|n|emotion
 सरताज|sartaaj|crown; head (of all)|n|people
 `;
-window.LUMILEX_HI += `
+window.RHYMELEX_HI += `
 # -at
 मोहब्बत|mohabbat|love|n|love
 इबादत|ibaadat|worship|n|faith
@@ -518,7 +518,7 @@ window.LUMILEX_HI += `
 चाहत|chaahat|desire, affection|n|love
 राहत|raahat|relief, comfort|n|emotion
 `;
-window.LUMILEX_HI += `
+window.RHYMELEX_HI += `
 # vowel + consonant-cluster endings (slant rhymes like buddh / mukt / yuddh)
 बुद्ध|buddh|the Buddha; enlightened|n|faith
 युद्ध|yuddh|war, battle|n|action

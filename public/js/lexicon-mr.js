@@ -1,5 +1,5 @@
 /* Marathi rhyme lexicon: देवनागरी|roman|meaning|part of speech|category */
-window.LUMILEX_MR = `
+window.RHYMELEX_MR = `
 # -aar
 विचार|vichaar|thought, idea|n|idea
 आधार|aadhaar|support, basis|n|idea
@@ -322,7 +322,7 @@ window.LUMILEX_MR = `
 बांधणी|baandhani|construction, build|n|action
 ओवी|ovi|ovi folk verse|n|music
 `;
-window.LUMILEX_MR += `
+window.RHYMELEX_MR += `
 # vowel + consonant-cluster endings (slant rhymes like buddha / mukta / yuddha)
 बुद्ध|buddha|the Buddha; enlightened|n|faith
 युद्ध|yuddha|war, battle|n|action

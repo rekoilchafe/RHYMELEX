@@ -1,5 +1,5 @@
 /* Hindi words and definitions from English Wiktionary (CC BY-SA 4.0), built by tools/build_lexicon.py. Format: word||meaning|pos||frequency rank */
-window.LUMILEX_HI_WIKT = `
+window.RHYMELEX_HI_WIKT = `
 मैं||I (the first person personal singular pronoun)|pron||4
 नहीं||no, not (negative response to a yes-no question); no, not (used for negation of statements in the indicative…|part||5
 में||in, inside of; within; into|post||7

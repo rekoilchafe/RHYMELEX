@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build LumiLex's large Hindi and Marathi word lists from English Wiktionary.
+"""Build RHYMELEX's large Hindi and Marathi word lists from English Wiktionary.
 
 Usage:  python3 tools/build_lexicon.py <cache_dir>
 
@@ -20,7 +20,7 @@ import subprocess
 import sys
 import time
 
-UA = "LumiLex-lexicon-builder/1.0"
+UA = "RHYMELEX-lexicon-builder/1.0"
 API = "https://en.wiktionary.org/w/api.php"
 FREQ_HI = "https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/hi/hi_full.txt"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -277,11 +277,11 @@ def main():
             return freq.get(w, 999999) if code == "hi" else 999999
         lines = [f"{w}||{m}|{p}||{rank(w) if rank(w) < 999999 else ''}"
                  for w, (p, m) in sorted(entries.items(), key=lambda kv: (rank(kv[0]), kv[0]))]
-        out = os.path.join(ROOT, "js", f"lexicon-{code}-wikt.js")
+        out = os.path.join(ROOT, "public", "js", f"lexicon-{code}-wikt.js")
         with open(out, "w", encoding="utf-8") as fh:
             fh.write(f"/* {lang_name} words and definitions from English Wiktionary (CC BY-SA 4.0), "
                      f"built by tools/build_lexicon.py. Format: word||meaning|pos||frequency rank */\n")
-            fh.write(f"window.LUMILEX_{code.upper()}_WIKT = `\n" + "\n".join(l.replace("`", "'") for l in lines) + "\n`;\n")
+            fh.write(f"window.RHYMELEX_{code.upper()}_WIKT = `\n" + "\n".join(l.replace("`", "'") for l in lines) + "\n`;\n")
         print(f"{lang_name}: wrote {len(lines)} entries ({len(forms)} verb forms) → {out}", flush=True)
 
 

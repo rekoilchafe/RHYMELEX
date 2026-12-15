@@ -1,5 +1,5 @@
 /* Marathi words and definitions from English Wiktionary (CC BY-SA 4.0), built by tools/build_lexicon.py. Format: word||meaning|pos||frequency rank */
-window.LUMILEX_MR_WIKT = `
+window.RHYMELEX_MR_WIKT = `
 अंक||digit; numeral|n||
 अंकगणित||arithmetic|n||
 अंकी||figured, numbered, marked|adj||

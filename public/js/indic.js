@@ -1,4 +1,4 @@
-/* LumiLex Indic rhyme engine (Hindi + Marathi)
+/* RHYMELEX Indic rhyme engine (Hindi + Marathi)
  * Words are converted to a phoneme list (with schwa deletion), then compared
  * from the end to find perfect rhymes (shared rhyme tail) and near rhymes
  * (assonance / slant consonant matches).
@@ -182,8 +182,8 @@
     const LEX = {};
     function lexicon(lang) {
         if (!LEX[lang]) {
-            const curated = lang === 'hi' ? window.LUMILEX_HI : window.LUMILEX_MR;
-            const extra = lang === 'hi' ? window.LUMILEX_HI_WIKT : window.LUMILEX_MR_WIKT;
+            const curated = lang === 'hi' ? window.RHYMELEX_HI : window.RHYMELEX_MR;
+            const extra = lang === 'hi' ? window.RHYMELEX_HI_WIKT : window.RHYMELEX_MR_WIKT;
             const seen = new Set();
             LEX[lang] = parseLexicon(curated || '', lang, true).concat(parseLexicon(extra || '', lang, false))
                 .filter(e => !seen.has(e.word) && seen.add(e.word));
@@ -194,7 +194,7 @@
     // The big Wiktionary lists are loaded only when Hindi or Marathi is first used
     const loading = {};
     function ensureLoaded(lang) {
-        const key = lang === 'hi' ? 'LUMILEX_HI_WIKT' : 'LUMILEX_MR_WIKT';
+        const key = lang === 'hi' ? 'RHYMELEX_HI_WIKT' : 'RHYMELEX_MR_WIKT';
         if (window[key]) return Promise.resolve();
         if (!loading[lang]) {
             loading[lang] = new Promise(resolve => {

@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@theme {
+  --color-sage: #c9d6cd;
+  --color-sage-deep: #b5c6ba;
+  --color-ink: #1b1b1d;
+  --color-ink-soft: #2a2a2e;
+  --color-paper: #f6f4ee;
+  --color-coral: #f2705f;
+  --color-coral-soft: #f7a596;
+  --color-periwinkle: #7d82f3;
+  --color-butter: #f6d24a;
+  --color-mint: #a8e2bf;
+  --color-sky: #b7dcf5;
+
+  --font-sans: "Inter", "Noto Sans Devanagari", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Archivo", "Noto Sans Devanagari", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  @keyframes shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+  }
+}
+
+@layer base {
+  html { -webkit-font-smoothing: antialiased; }
+  body {
+    @apply bg-sage text-ink font-sans min-h-screen;
+    background-image:
+      radial-gradient(ellipse 80% 60% at 15% -10%, rgba(255, 255, 255, 0.55), transparent 60%),
+      radial-gradient(ellipse 60% 50% at 110% 20%, rgba(125, 130, 243, 0.12), transparent 60%),
+      radial-gradient(ellipse 70% 50% at 50% 120%, rgba(242, 112, 95, 0.1), transparent 60%);
+    background-attachment: fixed;
+  }
+  :lang(hi), :lang(mr) { font-family: "Noto Sans Devanagari", "Inter", sans-serif; }
+  ::selection { background: var(--color-coral); color: white; }
+}
+
+@utility display {
+  font-family: var(--font-display);
+  font-stretch: 62%;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  line-height: 0.92;
+}
+
+@utility no-visible-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+@utility grain {
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0.08;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
