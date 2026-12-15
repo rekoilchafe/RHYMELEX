@@ -194,6 +194,7 @@
     // The big Wiktionary lists are loaded only when Hindi or Marathi is first used
     const loading = {};
     function ensureLoaded(lang) {
+        if (lang !== 'hi' && lang !== 'mr') return Promise.resolve();
         const key = lang === 'hi' ? 'RHYMELEX_HI_WIKT' : 'RHYMELEX_MR_WIKT';
         if (window[key]) return Promise.resolve();
         if (!loading[lang]) {

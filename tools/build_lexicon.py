@@ -38,7 +38,7 @@ DEVA_WORD = re.compile(r"^[ऀ-ॣ०-ॿ]{2,}$")
 
 
 def curl_json(params):
-    args = ["curl", "-s", "-G", "--retry", "4", "--retry-delay", "3", "-A", UA, API]
+    args = ["curl", "-s", "-G", "--max-time", "30", "--retry", "4", "--retry-delay", "3", "-A", UA, API]
     for k, v in params.items():
         args += ["--data-urlencode", f"{k}={v}"]
     for attempt in range(5):
@@ -57,7 +57,8 @@ def curl_json(params):
 def category_members(cat, cache):
     path = os.path.join(cache, f"{cat}.json")
     if os.path.exists(path):
-        return json.load(open(path))
+        with open(path, encoding="utf-8") as fh:
+            return json.load(fh)
     titles, cont = [], {}
     while True:
         d = curl_json({"action": "query", "list": "categorymembers", "cmtitle": f"Category:{cat}",
@@ -68,13 +69,18 @@ def category_members(cat, cache):
             break
         cont = {"cmcontinue": d["continue"]["cmcontinue"]}
         time.sleep(0.2)
-    json.dump(titles, open(path, "w"), ensure_ascii=False)
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(titles, fh, ensure_ascii=False)
     return titles
 
 
 def fetch_pages(titles, cache, tag):
     path = os.path.join(cache, f"pages-{tag}.json")
-    pages = json.load(open(path)) if os.path.exists(path) else {}
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as fh:
+            pages = json.load(fh)
+    else:
+        pages = {}
     todo = [t for t in titles if t not in pages]
     for i in range(0, len(todo), 50):
         batch = todo[i:i + 50]
@@ -233,12 +239,13 @@ def main():
 
     freq_path = os.path.join(cache, "hi_full.txt")
     if not os.path.exists(freq_path):
-        subprocess.run(["curl", "-s", "-o", freq_path, FREQ_HI], check=True)
+        subprocess.run(["curl", "-s", "--max-time", "60", "-o", freq_path, FREQ_HI], check=True)
     freq = {}
-    for i, line in enumerate(open(freq_path, encoding="utf-8")):
-        w = line.split(" ")[0].strip()
-        if w and w not in freq:
-            freq[w] = i + 1
+    with open(freq_path, encoding="utf-8") as fh:
+        for i, line in enumerate(fh):
+            w = line.split(" ")[0].strip()
+            if w and w not in freq:
+                freq[w] = i + 1
 
     for code, (lang_name, cat) in LANGS.items():
         print(f"{lang_name}: listing category…", flush=True)
@@ -277,11 +284,14 @@ def main():
             return freq.get(w, 999999) if code == "hi" else 999999
         lines = [f"{w}||{m}|{p}||{rank(w) if rank(w) < 999999 else ''}"
                  for w, (p, m) in sorted(entries.items(), key=lambda kv: (rank(kv[0]), kv[0]))]
+        def escape_js_tpl(s):
+            return s.replace("\\", "\\\\").replace("`", "\\`").replace("${", "\\${")
+
         out = os.path.join(ROOT, "public", "js", f"lexicon-{code}-wikt.js")
         with open(out, "w", encoding="utf-8") as fh:
             fh.write(f"/* {lang_name} words and definitions from English Wiktionary (CC BY-SA 4.0), "
                      f"built by tools/build_lexicon.py. Format: word||meaning|pos||frequency rank */\n")
-            fh.write(f"window.RHYMELEX_{code.upper()}_WIKT = `\n" + "\n".join(l.replace("`", "'") for l in lines) + "\n`;\n")
+            fh.write(f"window.RHYMELEX_{code.upper()}_WIKT = `\n" + "\n".join(escape_js_tpl(l) for l in lines) + "\n`;\n")
         print(f"{lang_name}: wrote {len(lines)} entries ({len(forms)} verb forms) → {out}", flush=True)
 
 

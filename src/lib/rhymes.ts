@@ -58,9 +58,12 @@ export const NEAR_KINDS: Record<string, { title: string; hint: string }> = {
 type DatamuseItem = { word: string; score?: number; numSyllables?: number; defs?: string[] };
 
 async function datamuse(params: string): Promise<DatamuseItem[]> {
-  const r = await fetch(`https://api.datamuse.com/words?${params}`);
+  const r = await fetch(`https://api.datamuse.com/words?${params}`, {
+    signal: AbortSignal.timeout(10000),
+  });
   if (!r.ok) throw new Error(`Datamuse ${r.status}`);
-  return r.json();
+  const data: unknown = await r.json();
+  return Array.isArray(data) ? (data as DatamuseItem[]) : [];
 }
 
 function parseDefs(defs?: string[]) {
