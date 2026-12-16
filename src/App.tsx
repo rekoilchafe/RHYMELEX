@@ -405,6 +405,17 @@ function Results({
 }) {
   const [suggestions, setSuggestions] = useState<LangSuggestion[]>([]);
   const [checkingLangs, setCheckingLangs] = useState(false);
+  const [activePill, setActivePill] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!activePill) return;
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target?.closest("[data-word-pill]")) setActivePill(null);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [activePill]);
 
   useEffect(() => {
     if (result.total !== 0) return;
@@ -484,30 +495,53 @@ function Results({
           <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-ink" />Strongest</span>
           <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-ink/25" />Weaker</span>
           <span className="hidden sm:inline">Hover for meaning · click to chain</span>
+          <span className="sm:hidden">Tap for meaning · tap again to chain</span>
         </div>
       </div>
       <LayoutGroup>
         {result.groups.map((g, i) => (
-          <GroupCard key={g.key} group={g} index={i} lang={result.lang} onPick={onPick} />
+          <GroupCard
+            key={g.key}
+            group={g}
+            index={i}
+            lang={result.lang}
+            activePill={activePill}
+            setActivePill={setActivePill}
+            onPick={onPick}
+          />
         ))}
       </LayoutGroup>
     </motion.div>
   );
 }
 
-function GroupCard({ group, index, lang, onPick }: { group: Group; index: number; lang: Lang; onPick: (w: string) => void }) {
+function GroupCard({
+  group,
+  index,
+  lang,
+  activePill,
+  setActivePill,
+  onPick,
+}: {
+  group: Group;
+  index: number;
+  lang: Lang;
+  activePill: string | null;
+  setActivePill: (key: string | null) => void;
+  onPick: (w: string) => void;
+}) {
   const theme = CARD_THEMES[index % CARD_THEMES.length];
-  const [hovered, setHovered] = useState<number | null>(null);
   const [expanded, setExpanded] = useState(false);
   const LIMIT = 60;
   const words = expanded ? group.words : group.words.slice(0, LIMIT);
+  const groupActive = activePill?.startsWith(`${group.key}:`) ?? false;
 
   return (
     <motion.section
       initial={{ opacity: 0, y: 40, rotate: index % 2 ? 1.2 : -1.2, scale: 0.97 }}
       animate={{ opacity: 1, y: 0, rotate: 0, scale: 1 }}
       transition={{ ...spring, delay: Math.min(index * 0.08, 0.5) }}
-      className={cn("relative rounded-[28px] p-5 sm:p-6", theme.card, hovered !== null && "z-20")}
+      className={cn("relative rounded-[28px] p-5 sm:p-6", theme.card, groupActive && "z-20")}
     >
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -516,20 +550,23 @@ function GroupCard({ group, index, lang, onPick }: { group: Group; index: number
         </div>
         <span className={cn("rounded-full px-3 py-1 font-mono text-xs font-semibold", theme.chip)}>{group.words.length}</span>
       </div>
-      <div className="flex flex-wrap gap-2" onMouseLeave={() => setHovered(null)}>
-        {words.map((w, i) => (
-          <WordPill
-            key={w.word}
-            word={w}
-            lang={lang}
-            index={i}
-            groupKey={group.key}
-            theme={theme}
-            hovered={hovered === i}
-            onHover={() => setHovered(i)}
-            onPick={onPick}
-          />
-        ))}
+      <div className="flex flex-wrap gap-2" onMouseLeave={() => { if (canHover) setActivePill(null); }}>
+        {words.map((w, i) => {
+          const pillKey = `${group.key}:${w.word}`;
+          return (
+            <WordPill
+              key={w.word}
+              word={w}
+              lang={lang}
+              index={i}
+              groupKey={group.key}
+              theme={theme}
+              hovered={activePill === pillKey}
+              onHover={() => setActivePill(pillKey)}
+              onPick={onPick}
+            />
+          );
+        })}
         {group.words.length > LIMIT && (
           <motion.button
             layout
@@ -567,9 +604,10 @@ function WordPill({
 }) {
   const { rotate, translateX, onMouseMove } = useTooltipMotion();
   const deva = isDevanagari(word.word);
-  // Tooltips only on devices with a real pointer; on phones a tap goes straight to the next search
-  const hasInfo = (word.meanings.length > 0 || !!word.roman) && canHover;
+  const hasInfo = word.meanings.length > 0 || !!word.roman;
   const ref = useRef<HTMLButtonElement>(null);
+  const lastPointer = useRef<string>("mouse");
+  const [isTouchMode, setIsTouchMode] = useState(!canHover);
   const [align, setAlign] = useState<"left" | "center" | "right">("center");
   const measure = () => {
     const r = ref.current?.getBoundingClientRect();
@@ -579,23 +617,36 @@ function WordPill({
   };
   return (
     <motion.button
+      data-word-pill
       initial={{ opacity: 0, y: 12, scale: 0.85 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ type: "spring", stiffness: 380, damping: 24, delay: 0.15 + Math.min(index * 0.012, 0.6) }}
       whileTap={{ scale: 0.92 }}
       ref={ref}
+      onPointerDown={(e) => {
+        lastPointer.current = e.pointerType;
+        setIsTouchMode(!canHover || e.pointerType === "touch");
+      }}
       onMouseEnter={() => {
-        if (!canHover) return;
+        if (!canHover || lastPointer.current === "touch") return;
         measure();
         onHover();
       }}
       onFocus={() => {
-        if (!canHover) return;
+        if (!canHover || lastPointer.current === "touch") return;
         measure();
         onHover();
       }}
       onMouseMove={onMouseMove}
-      onClick={() => onPick(word.word)}
+      onClick={() => {
+        const touch = !canHover || lastPointer.current === "touch";
+        if (touch && hasInfo && !hovered) {
+          measure();
+          onHover();
+          return;
+        }
+        onPick(word.word);
+      }}
       className={cn(
         "group/pill relative rounded-full px-4 py-2 text-left ring-1 transition-[box-shadow,opacity]",
         theme.pill,
@@ -642,7 +693,9 @@ function WordPill({
           ) : (
             <div className="mt-1 text-xs text-white/50">No meaning on file</div>
           )}
-          <div className="mt-2 font-mono text-[10px] uppercase tracking-wider text-butter">Click to rhyme with this →</div>
+          <div className="mt-2 font-mono text-[10px] uppercase tracking-wider text-butter">
+            {isTouchMode ? "Tap again to rhyme with this →" : "Click to rhyme with this →"}
+          </div>
         </WordTooltip>
       )}
     </motion.button>
