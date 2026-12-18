@@ -11,13 +11,13 @@ RHYMELEX is a trilingual rhyming dictionary and word-discovery tool for **Englis
 RHYMELEX is a **React 19 + TypeScript + Vite 8 + Tailwind CSS v4** single-page application.
 
 - **English (`en`)** queries the public [Datamuse API](https://api.datamuse.com/) (`https://api.datamuse.com/words`) for rhymes, near rhymes, synonyms, related concepts, syllable counts, and definitions.
-- **Hindi (`hi`) and Marathi (`mr`)** run **100% client-side and offline** via `window.LumiIndic` (`public/js/indic.js`), using hand-picked lyric lexicons plus lazy-loaded Wiktionary-derived lexicons.
+- **Hindi (`hi`) and Marathi (`mr`)** run **100% client-side and offline** via `window.RhymelexIndic` (`public/js/indic.js`), using hand-picked lyric lexicons plus lazy-loaded Wiktionary-derived lexicons.
 
 ```mermaid
 flowchart LR
   UI["src/App.tsx<br/>(Search, Mode/Lang/Filter, Trail)"] --> Layer["src/lib/rhymes.ts<br/>search(query, lang, mode, filter)"]
   Layer -->|lang === 'en'| DM["Datamuse API<br/>api.datamuse.com/words"]
-  Layer -->|lang === 'hi' or 'mr'| Indic["window.LumiIndic<br/>(public/js/indic.js)"]
+  Layer -->|lang === 'hi' or 'mr'| Indic["window.RhymelexIndic<br/>(public/js/indic.js)"]
   Indic -->|Eager on load| Core["lexicon-hi.js / lexicon-mr.js<br/>(Hand-picked lyric words)"]
   Indic -->|Lazy-loaded via ensureLoaded| Wikt["lexicon-hi-wikt.js / lexicon-mr-wikt.js<br/>(~19k HI / ~7.8k MR Wiktionary words)"]
 ```
@@ -33,7 +33,7 @@ RHYMELEX/
 │       └── deploy.yml                  # CI/CD: npm ci -> npm run build -> actions/deploy-pages@v4
 ├── public/
 │   └── js/
-│       ├── indic.js                    # Offline Hindi/Marathi phoneme & rhyme engine (exposes window.LumiIndic)
+│       ├── indic.js                    # Offline Hindi/Marathi phoneme & rhyme engine (exposes window.RhymelexIndic)
 │       ├── lexicon-hi.js               # Hand-picked Hindi lyric words (loaded eagerly via index.html)
 │       ├── lexicon-mr.js               # Hand-picked Marathi lyric words (loaded eagerly via index.html)
 │       ├── lexicon-hi-wikt.js          # ~19,000 Wiktionary Hindi words + verb forms (lazy-loaded)
@@ -50,7 +50,7 @@ RHYMELEX/
 │   │       ├── text-generate-effect.tsx # Word-by-word reveal animation
 │   │       └── word-tooltip.tsx        # Floating dictionary tooltip (useTooltipMotion + WordTooltip)
 │   ├── lib/
-│   │   ├── rhymes.ts                   # Unified search layer (Datamuse + LumiIndic), types, POS/near-kind maps
+│   │   ├── rhymes.ts                   # Unified search layer (Datamuse + RhymelexIndic), types, POS/near-kind maps
 │   │   └── utils.ts                    # cn() helper (clsx + tailwind-merge)
 │   ├── App.tsx                         # Main application state, search trail, themed result cards
 │   ├── index.css                       # Tailwind v4 @import + @theme color/font/animation tokens
@@ -88,7 +88,7 @@ All UI searches go through `search(query: string, lang: Lang, mode: Mode, filter
 
 ### 2. Indic Rhyme Engine (`public/js/indic.js`)
 
-Loaded as a plain script in `index.html` and typed in `src/lib/rhymes.ts` via `window.LumiIndic`:
+Loaded as a plain script in `index.html` and typed in `src/lib/rhymes.ts` via `window.RhymelexIndic`:
 
 - **`ensureLoaded(lang)`**: Dynamically injects `./js/lexicon-${lang}-wikt.js` once when `hi` or `mr` is used.
 - **`search(query, lang, mode)`**:

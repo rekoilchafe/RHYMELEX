@@ -34,7 +34,7 @@ type IndicEntry = { word: string; roman: string; meaning: string; pos: string; p
 type IndicHit = { e: IndicEntry; score: number; tier: Tier; kind?: string };
 declare global {
   interface Window {
-    LumiIndic: {
+    RhymelexIndic: {
       ensureLoaded(lang: string): Promise<void>;
       search(q: string, lang: string, mode: string): { target: string; head: IndicEntry | null; results: IndicHit[]; tail?: string; note?: string };
       syllables(ph: string[]): number;
@@ -132,7 +132,7 @@ async function searchEnglish(query: string, mode: Mode, filter: Filter): Promise
 }
 
 async function searchIndic(query: string, lang: "hi" | "mr", mode: Mode, filter: Filter): Promise<SearchResult> {
-  const L = window.LumiIndic;
+  const L = window.RhymelexIndic;
   await L.ensureLoaded(lang);
   const out = L.search(query, lang, mode === "rel_syn" ? "rel_rhy" : mode);
   let words: Word[] = out.results.map((r) => ({

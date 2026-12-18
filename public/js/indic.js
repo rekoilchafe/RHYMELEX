@@ -278,5 +278,5 @@
         return { target, head: t.entry, results: results.slice(0, 400), tail: tailText(t.ph) };
     }
 
-    window.LumiIndic = { search, lexicon, ensureLoaded, romanize, parseDeva, parseRoman, collapse, syllables, tailText };
+    window.RhymelexIndic = { search, lexicon, ensureLoaded, romanize, parseDeva, parseRoman, collapse, syllables, tailText };
 })();

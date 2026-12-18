@@ -102,7 +102,7 @@ export default function App() {
   // Synonyms only exist for English
   useEffect(() => {
     if (lang !== "en" && mode === "rel_syn") setMode("rel_rhy");
-    if (lang !== "en") window.LumiIndic?.ensureLoaded(lang);
+    if (lang !== "en") window.RhymelexIndic?.ensureLoaded(lang);
   }, [lang, mode]);
 
   const go = (q: string, opts: { fromChain?: boolean } = {}) => {
